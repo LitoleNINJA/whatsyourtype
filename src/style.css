@@ -1,0 +1,881 @@
+:root {
+  --bg: #0a0a0f;
+  --ink: rgba(244, 244, 250, 0.92);
+  --ink-dim: rgba(244, 244, 250, 0.16);
+  --ember: #ff7a3c;
+  --glow: rgba(255, 122, 60, 0.1);
+
+  --font: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 300;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* The fire's calm presence: a low ember wash at the bottom edge plus a soft vignette. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(120% 70% at 50% 118%, var(--glow), transparent 60%),
+    radial-gradient(140% 110% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.45));
+}
+
+.embers {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100dvh;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 6vmin;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.view.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---- Menu ---- */
+
+.title {
+  font-size: clamp(2.4rem, 7vw, 4.5rem);
+  font-weight: 200;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.tagline {
+  color: var(--ink);
+  opacity: 0.45;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  margin-top: -1rem;
+}
+
+.tiers {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.tier-cards {
+  display: flex;
+  gap: 0.85rem;
+}
+
+.axis {
+  align-self: center;
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.3;
+  writing-mode: vertical-rl;
+}
+.axis-a {
+  transform: rotate(180deg);
+}
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 11rem;
+  padding: 1rem 1.25rem;
+  text-align: center;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.tier:hover,
+.tier.is-selected {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--ember);
+}
+.tier.is-selected {
+  box-shadow: 0 0 24px var(--glow);
+}
+
+.tier-name {
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+.tier-wpm {
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  color: var(--ember);
+  letter-spacing: 0.05em;
+}
+.tier-blurb {
+  font-size: 0.82rem;
+  opacity: 0.5;
+  line-height: 1.4;
+}
+
+.hint {
+  font-size: 0.82rem;
+  opacity: 0.4;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.maps {
+  display: flex;
+  gap: 1rem;
+}
+.map {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.4;
+  background: none;
+  border: none;
+  border-bottom: 1px solid transparent;
+  padding: 0.2rem 0.1rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+.map:hover {
+  opacity: 0.75;
+}
+.map.is-active {
+  opacity: 0.95;
+  border-color: var(--ember);
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 0.78em;
+  padding: 0.1em 0.45em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+}
+
+/* ---- Game ---- */
+
+.view-game {
+  justify-content: center;
+  gap: 1.6rem;
+}
+
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.6rem 2rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.hud-tier {
+  justify-self: start;
+  opacity: 0.4;
+}
+/* The trivia (quote source) is content the player reads — a touch larger and brighter than the
+   flanking meta, since it's part of the game. */
+.hud-trivia {
+  justify-self: center;
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  text-align: center;
+  opacity: 0.72;
+}
+.hud-stage {
+  justify-self: end;
+  opacity: 0.4;
+}
+
+/* Bottom-left run timer (the game clock; only advances while typing). */
+.clock {
+  position: absolute;
+  left: 2rem;
+  bottom: 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  opacity: 0.4;
+}
+
+/* Live counters, just above the line and aligned to its width. Present, never the focus. */
+.livestats {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  width: min(90vw, 44ch);
+  font-family: var(--mono);
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+}
+.stat-correct {
+  justify-self: start;
+}
+.stat-wpm {
+  justify-self: center;
+}
+.stat-errors {
+  justify-self: end;
+}
+.stat-val {
+  font-size: 1.05rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+.stat-lbl {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  opacity: 0.4;
+}
+.stat-correct .stat-val {
+  color: #57d98e;
+}
+.stat-errors .stat-val {
+  color: #ff6b6b;
+}
+.stat-wpm .stat-val {
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+/* A scrolling window onto the wrapped quote: ~4 lines tall, current line held one line below the
+   top, edges faded so burned-above and upcoming-below soften out. */
+.line-wrap {
+  position: relative;
+  margin-top: 3rem; /* breathing room between the live stats and the text */
+  font-family: var(--mono);
+  font-size: clamp(1.2rem, 2.9vw, 2.05rem);
+  line-height: 1.9;
+  width: min(90vw, 44ch);
+  height: 7.6em; /* ~4 lines: 1 burned above, current, ~2 below */
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 13%,
+    #000 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 13%,
+    #000 78%,
+    transparent 100%
+  );
+}
+
+.line {
+  letter-spacing: 0.01em;
+  text-align: left;
+  white-space: pre-wrap; /* wrap at words while keeping every space visible */
+  font-feature-settings: "calt" 0; /* no code ligatures: one keystroke stays one glyph */
+  transform: translateY(0);
+  transition: transform 0.28s ease;
+  will-change: transform;
+}
+
+.ch {
+  /* upcoming (not-yet-typed) text — a little brighter than --ink-dim for easier read-ahead */
+  color: rgba(244, 244, 250, 0.3);
+  transition: color 0.12s ease;
+}
+.ch.is-done {
+  color: var(--ink);
+}
+/* The cursor char is the NEXT char to type — keep it dim like upcoming text (white = already typed
+   correctly). The caret marks the position. */
+.ch.is-cur {
+  position: relative;
+}
+.ch.is-cur::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0.14em;
+  bottom: 0.14em;
+  width: 2px;
+  background: var(--ember);
+  box-shadow: 0 0 8px var(--ember);
+  animation: caret 1.1s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Just mistyped: paint the expected char (and its caret) red so you see what to type next. */
+.ch.is-cur.is-wrong {
+  color: #ff5a5a;
+}
+.ch.is-cur.is-wrong::before {
+  background: #ff5a5a;
+  box-shadow: 0 0 8px #ff5a5a;
+}
+
+/* Fully burnt: matches the cold end of burnColor() so the fade meets it with no step. */
+.ch.is-burnt {
+  color: rgba(255, 80, 35, 0.16);
+}
+.ch.is-fire {
+  color: #ffbe6e;
+  text-shadow: 0 0 8px var(--ember), 0 0 18px rgba(255, 120, 50, 0.65);
+  animation: flicker 0.16s steps(2) infinite;
+}
+
+@keyframes flicker {
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* Frost: the fire is held; recolor the flame to ice and stop its flicker. */
+.line.is-frozen {
+  text-shadow: 0 0 10px rgba(143, 220, 255, 0.22);
+}
+.line.is-frozen .ch.is-fire {
+  color: #8fdcff;
+  text-shadow: 0 0 12px #8fdcff, 0 0 26px rgba(143, 220, 255, 0.6);
+  animation: none;
+}
+
+/* Post-wager breather: dim the words + fire to the background and float the message over them.
+   Both the message and the dim fade (opacity, not display) so leaving SURVIVED brightens back to
+   normal quickly and the message disappears as typing resumes. */
+.survived {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.view-game.is-survived .survived {
+  opacity: 1;
+}
+/* These dim during the breather; the transition makes the un-dim a quick fade, not a snap. */
+.line-wrap,
+.livestats,
+.meter,
+.slots {
+  transition: opacity 0.4s ease;
+}
+.view-game.is-survived .line-wrap,
+.view-game.is-survived .livestats,
+.view-game.is-survived .meter,
+.view-game.is-survived .slots {
+  opacity: 0.16;
+}
+.survived-text {
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  font-weight: 200;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 26px var(--glow);
+}
+.survived-sub {
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.45;
+  animation: hintpulse 2.2s ease-in-out infinite;
+}
+
+.fuse {
+  position: absolute;
+  left: -1.1rem;
+  top: 1.9em;
+  height: 1.9em;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to top, var(--ember), rgba(255, 122, 60, 0.2));
+  box-shadow: 0 0 12px var(--ember);
+  transform-origin: bottom;
+  transform: scaleY(var(--fuse, 0));
+  opacity: 0;
+}
+.fuse.is-on {
+  opacity: 0.9;
+}
+
+.start-hint {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.start-hint.is-on {
+  opacity: 0.4;
+  animation: hintpulse 2.2s ease-in-out infinite;
+}
+@keyframes hintpulse {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.slots {
+  display: flex;
+  gap: 0.85rem;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 15px;
+  font-size: 1.7rem;
+}
+.slot.is-empty {
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.slot:not(.is-empty) {
+  background: hsla(var(--hue), 80%, 55%, 0.16);
+  border: 1px solid hsla(var(--hue), 80%, 62%, 0.55);
+  color: hsl(var(--hue), 90%, 78%);
+  box-shadow: 0 0 14px hsla(var(--hue), 85%, 55%, 0.35);
+}
+
+.meter {
+  position: relative;
+  width: 15rem;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.meter-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #36b86d, #6cf0a6);
+  box-shadow: 0 0 10px rgba(108, 240, 166, 0.6);
+  transition: transform 0.14s linear;
+}
+/* Full while both slots are occupied: a slow, low-key drip — present, not attention-seeking. */
+.meter.is-full {
+  overflow: visible;
+}
+.meter.is-full::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 5px;
+  height: 6px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #5fe39a;
+  opacity: 0;
+  pointer-events: none;
+  animation: meterdrip 2.8s ease-in infinite;
+}
+@keyframes meterdrip {
+  0% {
+    transform: translateY(0) scaleY(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(13px) scaleY(1.2);
+    opacity: 0;
+  }
+}
+
+/* ---- Overlays ---- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 5, 8, 0.55);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.overlay.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  width: min(92vw, 29rem);
+  padding: 3rem 2.6rem 2.7rem;
+  text-align: center;
+  background: rgba(22, 22, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
+}
+
+.panel h2 {
+  font-weight: 300;
+  font-size: 2rem;
+  letter-spacing: 0.01em;
+  margin-bottom: 0.2rem;
+}
+
+.muted {
+  font-size: 0.85rem;
+  opacity: 0.5;
+}
+
+/* Stage-clear / death stat summary: a clean 2×2 of numbers + a context caption. */
+.stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(7rem, 1fr));
+  gap: 1.4rem 2.6rem;
+}
+.sum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.sum-val {
+  font-family: var(--mono);
+  font-size: 1.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.sum-lbl {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  opacity: 0.45;
+}
+.sum-wpm {
+  color: #ead7a3; /* warm yellowish beige */
+}
+.sum-good {
+  color: #57d98e;
+}
+.sum-bad {
+  color: #ff6b6b;
+}
+.summary-cap {
+  margin-top: 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  opacity: 0.4;
+}
+
+.overlay-body {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn {
+  padding: 0.7rem 1.6rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 122, 60, 0.55);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 7rem;
+  padding: 1.4rem 1rem;
+  color: hsl(var(--hue), 90%, 80%);
+  background: hsla(var(--hue), 80%, 55%, 0.12);
+  border: 1px solid hsla(var(--hue), 80%, 62%, 0.5);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.card:hover,
+.card.is-selected {
+  transform: translateY(-3px);
+  background: hsla(var(--hue), 80%, 55%, 0.2);
+}
+.card.is-selected {
+  border-color: hsl(var(--hue), 85%, 72%);
+  box-shadow: 0 0 20px hsla(var(--hue), 85%, 55%, 0.45);
+}
+.card-glyph {
+  font-size: 1.8rem;
+}
+.card-name {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+/* Revolver cylinder — the wager. A machined steel disc; the chamber ring spins on a pull. */
+.cylinder {
+  position: relative;
+  width: 9.5rem;
+  height: 9.5rem;
+  margin: 0.4rem 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at center,
+      transparent 2.7rem,
+      rgba(0, 0, 0, 0.45) 3.35rem,
+      transparent 4rem
+    ),
+    radial-gradient(circle at 36% 26%, #62626d, #34343d 44%, #16161b 82%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 3px 7px rgba(255, 255, 255, 0.14),
+    inset 0 -12px 26px rgba(0, 0, 0, 0.8),
+    0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.chambers {
+  position: absolute;
+  inset: 0;
+}
+/* Center hub (the cylinder axis) — frames the odds. */
+.cyl-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4.2rem;
+  height: 4.2rem;
+  margin: -2.1rem;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  background: radial-gradient(circle at 40% 32%, #4c4c56, #26262d 72%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.18),
+    0 2px 5px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.odds-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.odds-n {
+  font-size: 2.2rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--ember);
+  text-shadow: 0 0 16px rgba(255, 122, 60, 0.5);
+}
+/* Recessed chamber holes — dark wells with a machined rim catching the light. */
+.chamber {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: -0.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #000, #101015 78%);
+  box-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 1px 1px rgba(255, 255, 255, 0.16);
+}
+/* The loaded round seen top-down: a brass case seated in the top chamber, with a primer. Drops in
+   when the wager opens, then blurs away on the spin. */
+.bullet {
+  position: absolute;
+  left: 50%;
+  top: 1.4rem; /* radius matches the chambers (cylinder center 4.75rem − 3.35rem), seated in chamber 0 */
+  width: 0.92rem;
+  height: 0.92rem;
+  margin: -0.46rem 0 0 -0.46rem; /* smaller than the 1.2rem hole, so its dark rim shows around the round */
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 36%, #ffe9a8, #e0ad48 48%, #936715 84%);
+  box-shadow:
+    0 0 8px rgba(255, 200, 90, 0.55),
+    inset 0 0 3px rgba(110, 75, 12, 0.8);
+  opacity: 0;
+  z-index: 2;
+}
+.bullet::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.36rem;
+  height: 0.36rem;
+  margin: -0.18rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #d9b25e, #8a6420);
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.btn-draw {
+  border-color: rgba(255, 122, 60, 0.5);
+  color: var(--ember);
+  animation: drawpulse 1.7s ease-in-out infinite;
+}
+@keyframes drawpulse {
+  50% {
+    box-shadow: 0 0 20px rgba(255, 122, 60, 0.28);
+  }
+}
+
+/* Muzzle flash on a fatal pull — a brief blast over everything, then fades. */
+.shot-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: radial-gradient(circle at 50% 58%, #fff, #ffd9a0 38%, #ff7a3c 74%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Sound toggle ---- */
+
+.mute {
+  position: fixed;
+  z-index: 4;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+.mute:hover {
+  opacity: 0.9;
+  border-color: rgba(255, 122, 60, 0.5);
+}
+.mute.is-muted {
+  opacity: 0.25;
+  text-decoration: line-through;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+  .ch.is-cur::before {
+    animation: none;
+  }
+  .ch.is-fire {
+    animation: none;
+  }
+  .start-hint.is-on {
+    animation: none;
+  }
+  .btn-draw {
+    animation: none;
+  }
+  .survived-sub {
+    animation: none;
+  }
+  .meter.is-full::after {
+    animation: none;
+    opacity: 0;
+  }
+}
